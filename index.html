@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Romão Cred - Gestão de Crédito</title>
+    <style>
+        :root {
+            --bg-main: #0b0b0b;
+            --bg-panel: #141414;
+            --bg-panel-light: #1a1a1a;
+            --border-color: #333333;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --primary: #cccccc;
+            --primary-hover: #e0e0e0;
+            --success: #2e7d32;
+            --success-bg: #1b5e20;
+            --danger: #d32f2f;
+            --danger-bg: #b71c1c;
+            --warning: #f9a825;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            background-color: #111111;
+            padding: 1rem;
+        }
+
+        .login-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 2.5rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.7);
+        }
+
+        .login-card h2 {
+            margin-bottom: 0.25rem;
+            text-align: center;
+            color: var(--text-main);
+            letter-spacing: 2px;
+            font-size: 1.8rem;
+        }
+
+        .login-card .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #app-screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        header {
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand h1 { font-size: 1.5rem; color: var(--text-main); }
+        .brand span { color: var(--text-muted); font-size: 0.9rem; }
+        .header-actions { display: flex; gap: 1rem; align-items: center; }
+
+        nav.tabs-nav {
+            background-color: var(--bg-panel-light);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn:hover { color: var(--text-main); background-color: rgba(255,255,255,0.02); }
+        .tab-btn.active {
+            color: var(--text-main);
+            border-bottom-color: var(--primary);
+            background-color: var(--bg-panel);
+            font-weight: 600;
+        }
+
+        main.content {
+            padding: 2rem;
+            flex: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group.inline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        label { display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem; }
+        input, select, textarea {
+            width: 100%;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.75rem;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: #000;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn.good { background-color: var(--success); color: #fff; }
+        .btn.danger { background-color: var(--danger); color: #fff; }
+        .btn.secondary { background-color: transparent; color: var(--text-muted); border: 1px solid var(--border-color); }
+        .btn.small { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card-kpi { background-color: var(--bg-panel); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: 6px; }
+        .card-kpi .label { color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; }
+        .card-kpi .value { font-size: 1.8rem; font-weight: 700; margin-top: 0.5rem; }
+        .card-kpi .value.red { color: #ff5252; }
+        .card-kpi .value.green { color: #69f0ae; }
+
+        .panel-box { background-color: var(--bg-panel); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: 6px; margin-bottom: 1.5rem; }
+        .panel-box h3 { margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; }
+
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+        th, td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border-color); }
+        th { color: var(--text-muted); background-color: rgba(255,255,255,0.01); }
+
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; }
+        .toast { background-color: var(--bg-panel-light); border-left: 4px solid var(--primary); color: var(--text-main); padding: 1rem 1.5rem; margin-top: 10px; border-radius: 4px; min-width: 250px; }
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h2>ROMÃO CRED</h2>
+            <div class="subtitle">Empresa Simples de Crédito</div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Usuário</label>
+                    <input type="text" id="login-user" required autocomplete="off" placeholder="Digite o usuário">
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="login-pass" required placeholder="Digite a senha">
+                </div>
+                <button type="submit" class="btn" style="width:100%; margin-top: 0.5rem;">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-screen">
+        <header>
+            <div class="brand">
+                <h1>Romão Cred</h1>
+                <span>Empresa Simples de Crédito</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn danger small" id="logout-btn">Sair</button>
+            </div>
+        </header>
+
+        <nav class="tabs-nav">
+            <button class="tab-btn active" data-tab="tab-dashboard">Dashboard</button>
+            <button class="tab-btn" data-tab="tab-clientes">Carteira de Clientes</button>
+            <button class="tab-btn" data-tab="tab-depositos">Depósitos Bancários</button>
+        </nav>
+
+        <main class="content">
+            <div id="tab-dashboard" class="tab-content active">
+                <div class="grid-cards">
+                    <div class="card-kpi"><div class="label">Caixa Consolidado</div><div class="value red" id="kpi-caixa">R$ -25.830,39</div></div>
+                    <div class="card-kpi"><div class="label">Lucro da Semana</div><div class="value green">R$ 1.708,71</div></div>
+                    <div class="card-kpi"><div class="label">Lucro do Mês</div><div class="value green">R$ 6.003,50</div></div>
+                </div>
+            </div>
+
+            <div id="tab-clientes" class="tab-content">
+                <div class="panel-box">
+                    <h3>Lista Geral de Clientes e Dívidas</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Total Dívida</th>
+                                    <th>Valor Pago</th>
+                                    <th>Saldo Devedor</th>
+                                    <th>Juros Acumulados</th>
+                                    <th>Lucro Esperado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-clientes-corpo"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-depositos" class="tab-content">
+                <div class="panel-box">
+                    <h3>Depósitos Bancários Registrados (Julho)</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Valor</th>
+                                    <th>Data</th>
+                                    <th>Obs</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbl-depositos-corpo"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // BANCO DE DADOS FIXO EXATAMENTE COMO ENVIADO
+        const dadosClientes = [
+            {"nome": "Ernandes", "total": 980.00, "pago": 980.00, "saldo": 0.00, "juros": 0.00, "lucro": 280.00},
+            {"nome": "Fabin", "total": 8959.00, "pago": 780.00, "saldo": 8179.00, "juros": 0.00, "lucro": 2061.00},
+            {"nome": "Lazaro", "total": 1200.00, "pago": 1200.00, "saldo": 0.00, "juros": 0.00, "lucro": 200.00},
+            {"nome": "Narlison", "total": 3655.00, "pago": 3655.00, "saldo": 0.00, "juros": 0.00, "lucro": 845.00},
+            {"nome": "Ricardo", "total": 10902.53, "pago": 5024.00, "saldo": 5878.53, "juros": 258.53, "lucro": 3251.00},
+            {"nome": "Cristian", "total": 3640.00, "pago": 3640.00, "saldo": 0.00, "juros": 0.00, "lucro": 1010.00},
+            {"nome": "Márcia", "total": 9279.00, "pago": 7569.00, "saldo": 1710.00, "juros": 0.00, "lucro": 2079.00},
+            {"nome": "Diego", "total": 1440.00, "pago": 1440.00, "saldo": 0.00, "juros": 0.00, "lucro": 340.00},
+            {"nome": "Lindomar", "total": 6215.00, "pago": 5015.00, "saldo": 1200.00, "juros": 15.00, "lucro": 1200.00},
+            {"nome": "Thiago", "total": 11692.79, "pago": 9403.00, "saldo": 2289.79, "juros": 449.79, "lucro": 3242.00},
+            {"nome": "Marcelin", "total": 1985.00, "pago": 1985.00, "saldo": 0.00, "juros": 0.00, "lucro": 385.00},
+            {"nome": "Vilnei", "total": 12742.98, "pago": 6471.00, "saldo": 6406.98, "juros": 105.98, "lucro": 4135.00},
+            {"nome": "Joel", "total": 120.00, "pago": 120.00, "saldo": 0.00, "juros": 0.00, "lucro": 20.00},
+            {"nome": "Maicon", "total": 6174.00, "pago": 5369.00, "saldo": 805.00, "juros": 0.00, "lucro": 1784.00},
+            {"nome": "Tim", "total": 1365.00, "pago": 915.00, "saldo": 450.00, "juros": 0.00, "lucro": 315.00},
+            {"nome": "Cleyton", "total": 4990.00, "pago": 4990.00, "saldo": 0.00, "juros": 0.00, "lucro": 1410.00},
+            {"nome": "Nerly", "total": 3715.00, "pago": 3715.00, "saldo": 0.00, "juros": 0.00, "lucro": 215.00},
+            {"nome": "Maria 44", "total": 2240.00, "pago": 2240.00, "saldo": 0.00, "juros": 0.00, "lucro": 240.00},
+            {"nome": "Kailane", "total": 800.00, "pago": 800.00, "saldo": 0.00, "juros": 0.00, "lucro": 232.60},
+            {"nome": "Elizabeth", "total": 2640.00, "pago": 1320.00, "saldo": 1320.00, "juros": 0.00, "lucro": 640.00},
+            {"nome": "Larissa", "total": 1120.00, "pago": 560.00, "saldo": 560.00, "juros": 0.00, "lucro": 120.00},
+            {"nome": "Raquel", "total": 2447.87, "pago": 1067.87, "saldo": 1380.00, "juros": 0.00, "lucro": 300.00},
+            {"nome": "Eduardo", "total": 6030.00, "pago": 3365.00, "saldo": 2665.00, "juros": 0.00, "lucro": 715.00},
+            {"nome": "João pedro", "total": 500.00, "pago": 230.00, "saldo": 270.00, "juros": 0.00, "lucro": 100.00},
+            {"nome": "Leonardo", "total": 1331.01, "pago": 631.01, "saldo": 700.00, "juros": 31.01, "lucro": 200.00},
+            {"nome": "Bruno Garcia", "total": 380.00, "pago": 380.00, "saldo": 0.00, "juros": 0.00, "lucro": 80.00},
+            {"nome": "Matheus", "total": 600.00, "pago": 600.00, "saldo": 0.00, "juros": 0.00, "lucro": 100.00},
+            {"nome": "Tatiane", "total": 2112.00, "pago": 1584.00, "saldo": 528.00, "juros": 0.00, "lucro": 512.00},
+            {"nome": "Lucas", "total": 1300.00, "pago": 1300.00, "saldo": 0.00, "juros": 0.00, "lucro": 300.00},
+            {"nome": "Ezequiel Caetano", "total": 170.00, "pago": 0.00, "saldo": 170.00, "juros": 0.00, "lucro": 20.00}
+        ];
+
+        const dadosDepositos = [
+            {"cliente": "Lindomar", "valor": 315.00, "data": "11/07", "obs": ""},
+            {"cliente": "Ricardo", "valor": 200.00, "data": "11/07", "obs": ""},
+            {"cliente": "Cleyton", "valor": 10.00, "data": "11/07", "obs": ""},
+            {"cliente": "Larissa", "valor": 280.00, "data": "11/07", "obs": ""},
+            {"cliente": "Elizabeth", "valor": 330.00, "data": "11/07", "obs": ""},
+            {"cliente": "Maria 44", "valor": 560.00, "data": "11/07", "obs": ""},
+            {"cliente": "Matheus Viana", "valor": 350.00, "data": "10/07", "obs": ""},
+            {"cliente": "Marcelin", "valor": 230.00, "data": "10/07", "obs": ""},
+            {"cliente": "Eduardo", "valor": 1620.00, "data": "10/07", "obs": ""},
+            {"cliente": "Leonardo", "valor": 500.00, "data": "10/07", "obs": ""},
+            {"cliente": "Tatiane", "valor": 264.00, "data": "09/07", "obs": ""},
+            {"cliente": "Leonardo", "valor": 100.00, "data": "09/07", "obs": ""},
+            {"cliente": "Thiago", "valor": 400.00, "data": "08/07", "obs": ""},
+            {"cliente": "Márcia", "valor": 482.00, "data": "08/07", "obs": ""},
+            {"cliente": "Maria 44", "valor": 560.00, "data": "08/07", "obs": ""},
+            {"cliente": "Maicon", "valor": 150.00, "data": "08/07", "obs": ""}
+        ];
+
+        // LÓGICA DO FORMULÁRIO DE LOGIN CORRIGIDO
+        const loginForm = document.getElementById('login-form');
+        const loginScreen = document.getElementById('login-screen');
+        const appScreen = document.getElementById('app-screen');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const usuarioInput = document.getElementById('login-user').value.trim().toLowerCase();
+            const senhaInput = document.getElementById('login-pass').value.trim();
+
+            // Validação direta aceitando variações de acento no nome Romão
+            if ((usuarioInput === 'romão' || usuarioInput === 'romao') && senhaInput === '12345') {
+                loginScreen.style.display = 'none';
+                appScreen.style.display = 'flex';
+                showToast('Acesso liberado!', 'success');
+                carregarTabelas();
+            } else {
+                showToast('Usuário ou senha incorretos!', 'error');
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            appScreen.style.display = 'none';
+            loginScreen.style.display = 'flex';
+            loginForm.reset();
+        });
+
+        // TOAST NOTIFICATION
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3000);
+        }
+
+        // TABS NAVIGATION
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+            });
+        });
+
+        // RENDER DE TABELAS COM OS DADOS EXATOS
+        function carregarTabelas() {
+            const tClientes = document.getElementById('tbl-clientes-corpo');
+            tClientes.innerHTML = '';
+            dadosClientes.forEach(c => {
+                tClientes.innerHTML += `
+                    <tr>
+                        <td><strong>${c.nome}</strong></td>
+                        <td>R$ ${c.total.toFixed(2)}</td>
+                        <td>R$ ${c.pago.toFixed(2)}</td>
+                        <td style="color: ${c.saldo > 0 ? '#ff5252' : '#69f0ae'}">R$ ${c.saldo.toFixed(2)}</td>
+                        <td>R$ ${c.juros.toFixed(2)}</td>
+                        <td>R$ ${c.lucro.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            const tDepositos = document.getElementById('tbl-depositos-corpo');
+            tDepositos.innerHTML = '';
+            dadosDepositos.forEach(d => {
+                tDepositos.innerHTML += `
+                    <tr>
+                        <td>${d.cliente}</td>
+                        <td>R$ ${d.valor.toFixed(2)}</td>
+                        <td>${d.data}</td>
+                        <td>${d.obs || '-'}</td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
